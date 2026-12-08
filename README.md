@@ -1,4 +1,10 @@
-# React + Vite
+# Saint Academy
+
+**Live site:** https://saint-academy.vercel.app
+
+After-school live classes for NCERT classes 6–10 (Maths, Science, Social Science, Hindi). Built with React + Vite.
+
+## React + Vite template notes
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
