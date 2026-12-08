@@ -164,7 +164,7 @@ export default function Login({ setPage, setUser, setRole, setProfile }) {
           font-family: var(--font-body);
           cursor: pointer;
           transition: all 0.25s ease;
-          box-shadow: 0 4px 15px rgba(124,58,237,0.35);
+          box-shadow: 0 4px 15px rgba(224,122,63,0.35);
         }
         .li-btn:hover:not(:disabled) {
           opacity: 0.95;
@@ -217,9 +217,9 @@ export default function Login({ setPage, setUser, setRole, setProfile }) {
 
       <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:"var(--bg)",padding:"40px 16px",fontFamily:"var(--font-body)",position:"relative",overflow:"hidden"}}>
         {/* Colorful Animated Background Blobs for Visual Glassmorphic Pop */}
-        <div style={{position:"absolute",width:600,height:600,borderRadius:"50%",background:"radial-gradient(circle,rgba(124,58,237,0.18) 0%,transparent 70%)",top:"-15%",left:"-15%",pointerEvents:"none",filter:"blur(50px)",animation:"floatBlob1 15s ease infinite alternate"}}/>
-        <div style={{position:"absolute",width:500,height:500,borderRadius:"50%",background:"radial-gradient(circle,rgba(0,229,255,0.12) 0%,transparent 70%)",bottom:"-10%",right:"-10%",pointerEvents:"none",filter:"blur(50px)",animation:"floatBlob2 18s ease infinite alternate"}}/>
-        <div style={{position:"absolute",width:400,height:400,borderRadius:"50%",background:"radial-gradient(circle,rgba(168,85,247,0.08) 0%,transparent 70%)",top:"35%",right:"25%",pointerEvents:"none",filter:"blur(40px)",animation:"floatBlob3 20s ease infinite alternate"}}/>
+        <div style={{position:"absolute",width:600,height:600,borderRadius:"50%",background:"radial-gradient(circle,rgba(224,122,63,0.18) 0%,transparent 70%)",top:"-15%",left:"-15%",pointerEvents:"none",filter:"blur(50px)",animation:"floatBlob1 15s ease infinite alternate"}}/>
+        <div style={{position:"absolute",width:500,height:500,borderRadius:"50%",background:"radial-gradient(circle,rgba(224,122,63,0.12) 0%,transparent 70%)",bottom:"-10%",right:"-10%",pointerEvents:"none",filter:"blur(50px)",animation:"floatBlob2 18s ease infinite alternate"}}/>
+        <div style={{position:"absolute",width:400,height:400,borderRadius:"50%",background:"radial-gradient(circle,rgba(224,122,63,0.08) 0%,transparent 70%)",top:"35%",right:"25%",pointerEvents:"none",filter:"blur(40px)",animation:"floatBlob3 20s ease infinite alternate"}}/>
 
         <div style={{width:"100%",maxWidth:420,position:"relative",zIndex:1,animation:"fadeUp 0.5s ease"}}>
           <button onClick={()=>setPage("landing")} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",color:"var(--text2)",cursor:"pointer",fontSize:13,fontFamily:"var(--font-body)",marginBottom:28,padding:0,transition:"color 0.2s"}} onMouseEnter={e=>e.currentTarget.style.color="var(--text)"} onMouseLeave={e=>e.currentTarget.style.color="var(--text2)"}>

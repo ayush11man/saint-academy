@@ -8,14 +8,15 @@ import { reauthenticateWithCredential, EmailAuthProvider, deleteUser } from "fir
 import { getLiveSession, getTodaySchedule, getWeeklySchedule, SUBJECT_META } from "../schedule";
 import { NCERT_SOLUTIONS, NCERT_TEXTBOOKS } from "../ncertLinks";
 import { uploadFile } from "../supabase";
+import { apiPost } from "../api";
 import PaymentPortal from "./PaymentPortal";
 
 const SUBJECTS    = ["maths","science","social","hindi"];
 const DAY_LABELS  = ["Mon","Tue","Wed","Thu","Fri"];
 const HW_CAT_COLORS = {
-  chapter:    { bg:"rgba(124,58,237,0.1)",  color:"var(--purple3)" },
+  chapter:    { bg:"rgba(224,122,63,0.1)",  color:"var(--a900)" },
   special:    { bg:"rgba(251,191,36,0.1)",  color:"#fbbf24" },
-  integrated: { bg:"rgba(0,229,255,0.1)",   color:"var(--cyan)" },
+  integrated: { bg:"rgba(224,122,63,0.1)",   color:"var(--cyan)" },
 };
 
 export default function StudentDashboard({ user, profile: initProfile, onLogout }) {
@@ -220,29 +221,24 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
     finally { setUploadingDoubt(false); }
   };
 
-  // AI chatbot
+  // AI assistant — the key lives on our server, never in the browser
   const sendChat = async () => {
     if (!chatInput.trim() || chatLoading) return;
     const userMsg = chatInput.trim();
     setChatInput("");
-    setMessages(m=>[...m,{role:"user",content:userMsg}]);
+    const history = [...messages, { role: "user", content: userMsg }];
+    setMessages(history);
     setChatLoading(true);
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({
-          model:"claude-sonnet-4-20250514",
-          max_tokens:1000,
-          system:`You are a dedicated academic assistant for Saint Academy, a coaching centre in Bengaluru for classes 6-10. The student is ${profile?.name||"a student"} in Class ${profile?.cls||"unknown"}. Help with any question — academic doubts, concept explanations, homework solutions, or study advice. For maths, show all steps clearly. For science, use real-world examples. For Hindi, respond in both English and Hindi when helpful. Be warm, encouraging, and student-friendly. If they describe a homework problem, walk through it step by step. Never just give the answer — explain the reasoning so they learn.`,
-          messages:[...messages,{role:"user",content:userMsg}].map(m=>({role:m.role,content:m.content})),
-        }),
+      const { reply } = await apiPost("/api/chat", {
+        messages: history.filter(m => m.role === "user" || m.role === "assistant"),
       });
-      const data = await res.json();
-      setMessages(m=>[...m,{role:"assistant",content:data.content?.[0]?.text||"Sorry, try again."}]);
-    } catch(e) {
-      setMessages(m=>[...m,{role:"assistant",content:"Connection error. Please try again."}]);
-    } finally { setChatLoading(false); }
+      setMessages(m => [...m, { role: "assistant", content: reply }]);
+    } catch (e) {
+      setMessages(m => [...m, { role: "assistant", content: e.message || "Something went wrong. Try again." }]);
+    } finally {
+      setChatLoading(false);
+    }
   };
 
   const openDoubt = (subj) => {
@@ -260,10 +256,10 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
       <style>{`
         .sd-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);z-index:40;opacity:0;pointer-events:none;transition:opacity 0.3s;}
         .sd-overlay.open{opacity:1;pointer-events:all;}
-        .sd-sidebar{position:fixed;top:0;right:0;height:100vh;width:360px;background:#080a15;border-left:1px solid var(--border);z-index:50;transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;overflow:hidden;}
+        .sd-sidebar{position:fixed;top:0;right:0;height:100vh;width:360px;background:var(--bg2);border-left:1px solid var(--border);z-index:50;transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;overflow:hidden;}
         .sd-sidebar.open{transform:translateX(0);}
         .sd-av{width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:var(--font-mono);flex-shrink:0;transition:box-shadow 0.2s;}
-        .sd-av:hover{box-shadow:0 0 0 4px rgba(124,58,237,0.3);}
+        .sd-av:hover{box-shadow:0 0 0 4px rgba(224,122,63,0.3);}
         .subj-tile{border-radius:18px;padding:22px;cursor:pointer;transition:all 0.25s;border:1px solid var(--border);background:var(--surface);position:relative;overflow:hidden;}
         .subj-tile:hover{transform:translateY(-3px);border-color:var(--border2);}
         .mat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;transition:border-color 0.2s;}
@@ -272,9 +268,9 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
         .hw-row:hover{border-color:var(--border2);transform:translateY(-1px);}
         .live-pulse{width:10px;height:10px;border-radius:50%;background:#22c55e;animation:livepulse 1.5s ease infinite;flex-shrink:0;}
         @keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,0.4)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-        .doubt-panel{position:fixed;bottom:88px;right:24px;width:380px;height:520px;background:#0a0c18;border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;z-index:60;box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden;animation:fadeUp 0.3s ease;}
-        .chat-panel{position:fixed;bottom:88px;right:24px;width:380px;height:520px;background:#0a0c18;border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;z-index:60;box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden;animation:fadeUp 0.3s ease;}
-        .chat-fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--grad);border:none;cursor:pointer;z-index:60;box-shadow:0 4px 20px rgba(124,58,237,0.4);display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform 0.2s;}
+        .doubt-panel{position:fixed;bottom:88px;right:24px;width:380px;height:520px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;z-index:60;box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden;animation:fadeUp 0.3s ease;}
+        .chat-panel{position:fixed;bottom:88px;right:24px;width:380px;height:520px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;z-index:60;box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden;animation:fadeUp 0.3s ease;}
+        .chat-fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--grad);border:none;cursor:pointer;z-index:60;box-shadow:0 4px 20px rgba(224,122,63,0.4);display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform 0.2s;}
         .chat-fab:hover{transform:scale(1.08);}
         .doubt-fab{position:fixed;bottom:24px;right:92px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#f472b6,#ec4899);border:none;cursor:pointer;z-index:60;box-shadow:0 4px 20px rgba(244,114,182,0.4);display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform 0.2s;}
         .doubt-fab:hover{transform:scale(1.08);}
@@ -282,7 +278,7 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
         .bubble-t{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:13px;max-width:80%;line-height:1.5;}
         .bubble-ai{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:13px;max-width:85%;line-height:1.6;white-space:pre-wrap;}
         .edit-in{width:100%;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;margin-top:6px;box-sizing:border-box;}
-        .edit-in:focus{border-color:rgba(124,58,237,0.5);}
+        .edit-in:focus{border-color:rgba(224,122,63,0.5);}
         .locked-field{padding:10px 14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:10px;color:var(--text3);font-size:14px;margin-top:6px;}
         .stab{padding:7px 12px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font-body);font-size:11px;font-weight:700;transition:all 0.2s;white-space:nowrap;}
         .stab-active{background:var(--grad);color:#fff;}
@@ -331,7 +327,7 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
               {!loading&&<p style={{color:"var(--text2)",fontSize:13,margin:"4px 0 0"}}>Class {profile?.cls||"—"} · {profile?.school||"—"}</p>}
             </div>
             <div style={{display:"flex",alignItems:"center",gap:10}}>
-              {isPaid&&<span style={{fontSize:11,fontWeight:700,padding:"4px 12px",borderRadius:20,background:"rgba(124,58,237,0.15)",color:"var(--purple3)",border:"1px solid rgba(124,58,237,0.3)",fontFamily:"var(--font-mono)"}}>PREMIUM</span>}
+              {isPaid&&<span style={{fontSize:11,fontWeight:700,padding:"4px 12px",borderRadius:20,background:"rgba(224,122,63,0.15)",color:"var(--a900)",border:"1px solid rgba(224,122,63,0.3)",fontFamily:"var(--font-mono)"}}>PREMIUM</span>}
               <div className="sd-av" onClick={()=>{setSidebar(true);setSidebarTab("profile");}}>{initials}</div>
             </div>
           </div>
@@ -536,7 +532,7 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
 
               {/* PAID */}
               {!isPaid?(
-                <div style={{background:"rgba(124,58,237,0.08)",border:"1px solid rgba(124,58,237,0.2)",borderRadius:14,padding:"20px 24px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,flexWrap:"wrap",marginBottom:20}}>
+                <div style={{background:"rgba(224,122,63,0.08)",border:"1px solid rgba(224,122,63,0.2)",borderRadius:14,padding:"20px 24px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,flexWrap:"wrap",marginBottom:20}}>
                   <div>
                     <p style={{margin:"0 0 4px",fontWeight:700,fontSize:15,color:"var(--text)",fontFamily:"var(--font-head)"}}>Premium Content Locked</p>
                     <p style={{margin:0,fontSize:13,color:"var(--text2)",lineHeight:1.6}}>Upgrade to access teacher's notes, homework, AI assistant and doubt chat.</p>
@@ -547,7 +543,7 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
                 <>
                   {(material[activeSubj]||[]).filter(m=>m.tier==="paid").length>0&&(
                     <>
-                      <p style={{fontSize:11,fontWeight:700,color:"var(--purple3)",fontFamily:"var(--font-mono)",textTransform:"uppercase",letterSpacing:"0.06em",margin:"0 0 10px"}}>Premium — Teacher's Notes</p>
+                      <p style={{fontSize:11,fontWeight:700,color:"var(--a900)",fontFamily:"var(--font-mono)",textTransform:"uppercase",letterSpacing:"0.06em",margin:"0 0 10px"}}>Premium — Teacher's Notes</p>
                       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:12,marginBottom:20}}>
                         {(material[activeSubj]||[]).filter(m=>m.tier==="paid").map(m=><MatCard key={m.id} item={m} color={SUBJECT_META[activeSubj].color} isPremium/>)}
                       </div>
@@ -557,14 +553,14 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
                   {/* HOMEWORK */}
                   {homework.filter(h=>h.subject===activeSubj).length>0&&(
                     <>
-                      <p style={{fontSize:11,fontWeight:700,color:"var(--purple3)",fontFamily:"var(--font-mono)",textTransform:"uppercase",letterSpacing:"0.06em",margin:"0 0 10px"}}>Homework</p>
+                      <p style={{fontSize:11,fontWeight:700,color:"var(--a900)",fontFamily:"var(--font-mono)",textTransform:"uppercase",letterSpacing:"0.06em",margin:"0 0 10px"}}>Homework</p>
                       {activeHW&&activeHW.subject===activeSubj&&(
                         <div className="hw-detail">
                           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:14}}>
                             <div>
                               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6,flexWrap:"wrap"}}>
                                 <h3 style={{margin:0,fontSize:17,fontFamily:"var(--font-head)"}}>{activeHW.title}</h3>
-                                {activeHW.chapter&&<span className="chapter-tag" style={{background:"rgba(124,58,237,0.1)",color:"var(--purple3)"}}>{activeHW.chapter}</span>}
+                                {activeHW.chapter&&<span className="chapter-tag" style={{background:"rgba(224,122,63,0.1)",color:"var(--a900)"}}>{activeHW.chapter}</span>}
                                 {activeHW.category&&<span className="chapter-tag" style={{...HW_CAT_COLORS[activeHW.category],textTransform:"capitalize"}}>{activeHW.category}</span>}
                               </div>
                               {activeHW.description&&<p style={{margin:0,fontSize:13,color:"var(--text2)",lineHeight:1.6}}>{activeHW.description}</p>}
@@ -575,7 +571,7 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
                             <button onClick={()=>setActiveHW(null)} style={{background:"none",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:18}}>✕</button>
                           </div>
                           {activeHW.link&&(
-                            <a href={activeHW.link} target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 16px",borderRadius:10,background:"rgba(124,58,237,0.1)",border:"1px solid rgba(124,58,237,0.2)",color:"var(--purple3)",fontSize:13,fontWeight:600,textDecoration:"none",marginBottom:16}}>
+                            <a href={activeHW.link} target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 16px",borderRadius:10,background:"rgba(224,122,63,0.1)",border:"1px solid rgba(224,122,63,0.2)",color:"var(--a900)",fontSize:13,fontWeight:600,textDecoration:"none",marginBottom:16}}>
                               View Questions →
                             </a>
                           )}
@@ -597,7 +593,7 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
                                 <div>
                                   <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
                                     <p style={{margin:0,fontWeight:600,fontSize:15,color:"var(--text)",fontFamily:"var(--font-head)"}}>{h.title}</p>
-                                    {h.chapter&&<span className="chapter-tag" style={{background:"rgba(124,58,237,0.1)",color:"var(--purple3)"}}>{h.chapter}</span>}
+                                    {h.chapter&&<span className="chapter-tag" style={{background:"rgba(224,122,63,0.1)",color:"var(--a900)"}}>{h.chapter}</span>}
                                     {h.category&&<span className="chapter-tag" style={{...HW_CAT_COLORS[h.category]||HW_CAT_COLORS.chapter,textTransform:"capitalize"}}>{h.category}</span>}
                                   </div>
                                   {h.description&&<p style={{margin:0,fontSize:12,color:"var(--text2)"}}>{h.description}</p>}
@@ -638,7 +634,7 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
               <div className="sd-av" style={{width:38,height:38,fontSize:13,cursor:"default"}}>{initials}</div>
               <div>
                 <p style={{fontWeight:700,fontSize:15,color:"var(--text)",margin:"0 0 1px",fontFamily:"var(--font-head)"}}>{profile?.name||"Student"}</p>
-                <p style={{fontSize:11,color:isPaid?"var(--purple3)":"var(--text3)",margin:0,fontFamily:"var(--font-mono)"}}>{isPaid?"● PREMIUM":"● FREE"}</p>
+                <p style={{fontSize:11,color:isPaid?"var(--a900)":"var(--text3)",margin:0,fontFamily:"var(--font-mono)"}}>{isPaid?"● PREMIUM":"● FREE"}</p>
               </div>
             </div>
             <button onClick={()=>setSidebar(false)} style={{width:32,height:32,borderRadius:8,background:"var(--surface)",border:"1px solid var(--border)",color:"var(--text2)",cursor:"pointer",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>✕</button>
@@ -668,10 +664,10 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
                   <p style={{fontSize:14,fontWeight:500,color:"var(--text)",margin:0}}>{item.value}</p>
                 </div>
               ))}
-              <div style={{marginTop:16,background:"rgba(124,58,237,0.08)",border:"1px solid rgba(124,58,237,0.2)",borderRadius:14,padding:16}}>
+              <div style={{marginTop:16,background:"rgba(224,122,63,0.08)",border:"1px solid rgba(224,122,63,0.2)",borderRadius:14,padding:16}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
                   <span style={{fontSize:13,fontWeight:600,color:"var(--text2)"}}>Subscription</span>
-                  <span style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:20,background:isPaid?"rgba(124,58,237,0.2)":"rgba(255,255,255,0.06)",color:isPaid?"var(--purple3)":"var(--text3)",fontFamily:"var(--font-mono)"}}>
+                  <span style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:20,background:isPaid?"rgba(224,122,63,0.2)":"rgba(255,255,255,0.06)",color:isPaid?"var(--a900)":"var(--text3)",fontFamily:"var(--font-mono)"}}>
                     {isPaid?"PREMIUM":"FREE"}
                   </span>
                 </div>
@@ -841,9 +837,9 @@ export default function StudentDashboard({ user, profile: initProfile, onLogout 
 
 function MatCard({item,color,isPremium}){
   return(
-    <div className="mat-card spotlight-card" style={{borderColor:isPremium?"rgba(124,58,237,0.2)":"rgba(255,255,255,0.06)"}}>
-      {isPremium&&<div style={{display:"inline-block",fontSize:10,fontWeight:700,color:"var(--purple3)",fontFamily:"var(--font-mono)",background:"rgba(124,58,237,0.1)",padding:"2px 8px",borderRadius:6,marginBottom:8}}>PREMIUM</div>}
-      {item.chapter&&<div style={{display:"inline-block",fontSize:10,fontWeight:700,color:"var(--purple3)",fontFamily:"var(--font-mono)",background:"rgba(124,58,237,0.08)",padding:"2px 8px",borderRadius:6,marginBottom:6,marginLeft:isPremium?6:0}}>{item.chapter}</div>}
+    <div className="mat-card spotlight-card" style={{borderColor:isPremium?"rgba(224,122,63,0.2)":"rgba(255,255,255,0.06)"}}>
+      {isPremium&&<div style={{display:"inline-block",fontSize:10,fontWeight:700,color:"var(--a900)",fontFamily:"var(--font-mono)",background:"rgba(224,122,63,0.1)",padding:"2px 8px",borderRadius:6,marginBottom:8}}>PREMIUM</div>}
+      {item.chapter&&<div style={{display:"inline-block",fontSize:10,fontWeight:700,color:"var(--a900)",fontFamily:"var(--font-mono)",background:"rgba(224,122,63,0.08)",padding:"2px 8px",borderRadius:6,marginBottom:6,marginLeft:isPremium?6:0}}>{item.chapter}</div>}
       <p style={{margin:"0 0 4px",fontWeight:700,fontSize:15,color:"var(--text)",fontFamily:"var(--font-head)"}}>{item.title}</p>
       {item.description&&<p style={{fontSize:12,color:"var(--text2)",margin:"0 0 12px",lineHeight:1.6}}>{item.description}</p>}
       {item.link&&<a href={item.link} target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"7px 14px",borderRadius:8,background:`${color}18`,border:`1px solid ${color}30`,color:color,fontSize:12,fontWeight:600,textDecoration:"none"}}>Open →</a>}

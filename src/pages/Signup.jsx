@@ -220,9 +220,9 @@ export default function Signup({ setPage, setUser, setRole, setProfile }) {
         }
         .su-in::placeholder { color:var(--text3); }
         .su-in:focus { 
-          border-color:rgba(0,229,255,0.5);
+          border-color:rgba(224,122,63,0.5);
           background-color:rgba(255,255,255,0.05);
-          box-shadow:0 0 15px rgba(0,229,255,0.15), inset 0 1px 1px rgba(255,255,255,0.05); 
+          box-shadow:0 0 15px rgba(224,122,63,0.15), inset 0 1px 1px rgba(255,255,255,0.05); 
         }
         .su-btn { 
           width:100%;
@@ -236,12 +236,12 @@ export default function Signup({ setPage, setUser, setRole, setProfile }) {
           font-family:var(--font-body);
           cursor:pointer;
           transition:all 0.25s ease; 
-          box-shadow:0 4px 15px rgba(124,58,237,0.35);
+          box-shadow:0 4px 15px rgba(224,122,63,0.35);
         }
         .su-btn:hover:not(:disabled) { 
           opacity:0.95;
           transform:translateY(-1.5px); 
-          box-shadow:0 6px 20px rgba(0,229,255,0.45);
+          box-shadow:0 6px 20px rgba(224,122,63,0.45);
         }
         .su-btn:disabled{
           opacity:0.4;
@@ -310,9 +310,9 @@ export default function Signup({ setPage, setUser, setRole, setProfile }) {
 
       <div className="su" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)", padding: "40px 16px", fontFamily: "var(--font-body)", position: "relative", overflow: "hidden" }}>
         {/* Colorful Animated Background Blobs for Visual Glassmorphic Pop */}
-        <div style={{ position: "absolute", width: 600, height: 600, borderRadius: "50%", background: "radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%)", top: "-15%", right: "-10%", pointerEvents: "none", filter: "blur(50px)", animation: "floatBlob1 15s ease infinite alternate" }} />
-        <div style={{ position: "absolute", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,229,255,0.12) 0%, transparent 70%)", bottom: "-10%", left: "-10%", pointerEvents: "none", filter: "blur(50px)", animation: "floatBlob2 18s ease infinite alternate" }} />
-        <div style={{ position: "absolute", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%)", top: "35%", left: "25%", pointerEvents: "none", filter: "blur(40px)", animation: "floatBlob3 20s ease infinite alternate" }} />
+        <div style={{ position: "absolute", width: 600, height: 600, borderRadius: "50%", background: "radial-gradient(circle, rgba(224,122,63,0.18) 0%, transparent 70%)", top: "-15%", right: "-10%", pointerEvents: "none", filter: "blur(50px)", animation: "floatBlob1 15s ease infinite alternate" }} />
+        <div style={{ position: "absolute", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(224,122,63,0.12) 0%, transparent 70%)", bottom: "-10%", left: "-10%", pointerEvents: "none", filter: "blur(50px)", animation: "floatBlob2 18s ease infinite alternate" }} />
+        <div style={{ position: "absolute", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(224,122,63,0.08) 0%, transparent 70%)", top: "35%", left: "25%", pointerEvents: "none", filter: "blur(40px)", animation: "floatBlob3 20s ease infinite alternate" }} />
 
         <div style={{ width: "100%", maxWidth: 460, position: "relative", zIndex: 1, animation: "fadeUp 0.5s ease" }}>
 
@@ -406,7 +406,7 @@ export default function Signup({ setPage, setUser, setRole, setProfile }) {
               {step === 2 && !sent && (
                 <>
                   <H title="Verify Email" sub="Almost there" />
-                  <div style={{ background: "rgba(124,58,237,0.03)", border: "1px solid rgba(124,58,237,0.18)", borderRadius: 14, padding: 18, marginBottom: 20, textAlign: "center", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" }}>
+                  <div style={{ background: "rgba(224,122,63,0.03)", border: "1px solid rgba(224,122,63,0.18)", borderRadius: 14, padding: 18, marginBottom: 20, textAlign: "center", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" }}>
                     <p style={{ color: "var(--cyan)", fontWeight: 700, fontSize: 15, margin: "0 0 6px", fontFamily: "var(--font-mono)" }}>{form.email}</p>
                     <p style={{ color: "var(--text2)", fontSize: 13, margin: 0, lineHeight: 1.6 }}>We will send a verification link here. Click it to activate your account.</p>
                   </div>
@@ -420,7 +420,7 @@ export default function Signup({ setPage, setUser, setRole, setProfile }) {
                 <>
                   <H title="Check Your Email" sub="One last step" />
                   <div style={{ textAlign: "center", marginBottom: 24 }}>
-                    <div style={{ width: 56, height: 56, borderRadius: "50%", background: "rgba(0,229,255,0.05)", border: "1px solid rgba(0,229,255,0.18)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", fontSize: 24, color: "var(--cyan)" }}>✓</div>
+                    <div style={{ width: 56, height: 56, borderRadius: "50%", background: "rgba(224,122,63,0.05)", border: "1px solid rgba(224,122,63,0.18)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", fontSize: 24, color: "var(--cyan)" }}>✓</div>
                     <p style={{ color: "var(--text)", fontWeight: 700, fontSize: 18, margin: "0 0 8px", fontFamily: "var(--font-head)" }}>Email sent!</p>
                     <p style={{ color: "var(--text2)", fontSize: 14, lineHeight: 1.7, margin: 0 }}>Check <strong style={{ color: "var(--cyan)" }}>{form.email}</strong> and click the verification link. Then come back.</p>
                   </div>

@@ -261,10 +261,10 @@ export function getWeeklySchedule(studentClass) {
 }
 
 export const SUBJECT_META = {
-  maths:   { label:"Maths",          color:"#a855f7", icon:"∑",  teacher:"Ayush"   },
-  science: { label:"Science",        color:"#00e5ff", icon:"⚗",  teacher:"Dhun"    },
-  social:  { label:"Social Science", color:"#34d399", icon:"G",  teacher:"Meena"   },
-  hindi:   { label:"Hindi",          color:"#fbbf24", icon:"अ",  teacher:"Pragati" },
+  maths:   { label:"Maths",          color:"#B189D4", icon:"∑",  teacher:"Ayush"   },
+  science: { label:"Science",        color:"#6FB6C4", icon:"⚗",  teacher:"Dhun"    },
+  social:  { label:"Social Science", color:"#86B07A", icon:"G",  teacher:"Meena"   },
+  hindi:   { label:"Hindi",          color:"#DCAE57", icon:"अ",  teacher:"Pragati" },
 };
 
 export const TEACHER_SUBJECTS = {

@@ -52,35 +52,36 @@ export default function Navbar({ page, setPage, user, role, profile, onLogout })
   return (
     <nav style={{
       position:"fixed", top:0, left:0, width:"100%", zIndex:100,
-      background: scrolled ? "rgba(7,8,15,0.9)" : "transparent",
+      background: scrolled ? "rgba(14,13,11,0.86)" : "transparent",
       backdropFilter: scrolled ? "blur(20px)" : "none",
-      borderBottom: scrolled ? "1px solid var(--border)" : "1px solid transparent",
+      borderBottom: scrolled ? "1px solid var(--rule)" : "1px solid transparent",
       transition:"all 0.3s ease",
     }}>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"16px 32px",maxWidth:1200,margin:"0 auto"}}>
+      <div className="nav-inner" style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 32px",maxWidth:1200,margin:"0 auto",gap:12}}>
 
         {/* Logo */}
-        <div onClick={()=>setPage("landing")} style={{display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}>
-          <div style={{width:32,height:32,borderRadius:8,background:"var(--grad)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,color:"#fff",fontFamily:"var(--font-mono)"}}>SA</div>
-          <span style={{fontSize:17,fontWeight:600,fontFamily:"var(--font-head)",letterSpacing:"-0.02em",color:"var(--text)"}}>Saint Academy</span>
+        <div className="nav-brand" onClick={()=>setPage("landing")} style={{display:"flex",alignItems:"center",gap:10,cursor:"pointer",flexShrink:0}}>
+          <div style={{width:30,height:30,borderRadius:2,background:"var(--a900)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:"#160F08",fontFamily:"var(--font-mono)",letterSpacing:"0.02em"}}>SA</div>
+          <span style={{fontSize:19,fontWeight:400,fontFamily:"var(--font-head)",letterSpacing:"-0.025em",color:"var(--text)"}}>Saint Academy</span>
         </div>
 
         {/* Center nav links — only on landing */}
         {!isAuthPage && page === "landing" && (
-          <div style={{display:"flex",gap:6,alignItems:"center"}}>
+          <div className="nav-sections" style={{display:"flex",gap:26,alignItems:"center"}}>
             {NAV_SECTIONS.map(id => (
               <button key={id} onClick={()=>scrollTo(id)} style={{
-                background: activeSection===id ? "rgba(124,58,237,0.12)" : "none",
-                border: activeSection===id ? "1px solid rgba(124,58,237,0.3)" : "1px solid transparent",
-                borderRadius:8,
+                background:"none",
+                border:"none",
+                borderBottom: activeSection===id ? "1px solid var(--a900)" : "1px solid transparent",
+                borderRadius:0,
                 cursor:"pointer",
-                color: activeSection===id ? "var(--purple3)" : "var(--text2)",
+                color: activeSection===id ? "var(--text)" : "var(--text2)",
                 fontSize:14,
                 fontFamily:"var(--font-body)",
-                fontWeight: activeSection===id ? 600 : 500,
+                fontWeight:500,
                 textTransform:"capitalize",
-                transition:"all 0.2s",
-                padding:"6px 14px",
+                transition:"color 0.3s var(--ease), border-color 0.3s var(--ease)",
+                padding:"5px 2px",
               }}>
                 {id}
               </button>
@@ -89,30 +90,30 @@ export default function Navbar({ page, setPage, user, role, profile, onLogout })
         )}
 
         {/* Right side */}
-        <div style={{display:"flex",gap:10,alignItems:"center"}}>
+        <div className="nav-actions" style={{display:"flex",gap:8,alignItems:"center",flexShrink:0}}>
           {user ? (
             <>
               {role==="teacher" && page!=="teacher" && (
-                <button onClick={()=>setPage("teacher")} style={{padding:"8px 16px",borderRadius:10,border:"1px solid var(--border2)",background:"transparent",color:"var(--cyan)",fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"var(--font-body)"}}>
+                <button onClick={()=>setPage("teacher")} style={{padding:"8px 16px",borderRadius:2,border:"1px solid var(--border2)",background:"transparent",color:"var(--a900)",fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"var(--font-body)"}}>
                   Teacher Portal
                 </button>
               )}
               {role==="student" && page!=="dashboard" && (
-                <button onClick={()=>setPage("dashboard")} style={{padding:"8px 16px",borderRadius:10,border:"1px solid var(--border2)",background:"transparent",color:"var(--cyan)",fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"var(--font-body)"}}>
+                <button onClick={()=>setPage("dashboard")} style={{padding:"8px 16px",borderRadius:2,border:"1px solid var(--border2)",background:"transparent",color:"var(--a900)",fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"var(--font-body)"}}>
                   Dashboard
                 </button>
               )}
-              <div style={{width:36,height:36,borderRadius:"50%",background:"var(--grad)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,color:"#fff",cursor:"pointer"}} title={profile?.name||"Profile"}>
+              <div style={{width:34,height:34,borderRadius:"50%",background:"var(--a900)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:"#160F08",cursor:"pointer",fontFamily:"var(--font-mono)"}} title={profile?.name||"Profile"}>
                 {initials}
               </div>
-              <button onClick={onLogout} style={{padding:"8px 14px",borderRadius:10,border:"1px solid var(--border)",background:"transparent",color:"var(--text2)",fontSize:13,cursor:"pointer",fontFamily:"var(--font-body)"}}>
+              <button onClick={onLogout} style={{padding:"8px 14px",borderRadius:2,border:"1px solid var(--border)",background:"transparent",color:"var(--text2)",fontSize:13,cursor:"pointer",fontFamily:"var(--font-body)"}}>
                 Sign Out
               </button>
             </>
           ) : (
             <>
               {!isAuthPage && (
-                <button onClick={()=>setPage("login")} style={{padding:"8px 18px",borderRadius:10,border:"1px solid var(--border2)",background:"transparent",color:"var(--text)",fontSize:14,fontWeight:500,cursor:"pointer",fontFamily:"var(--font-body)",transition:"border-color 0.2s"}}>
+                <button onClick={()=>setPage("login")} style={{padding:"8px 18px",borderRadius:2,border:"1px solid var(--border2)",background:"transparent",color:"var(--text)",fontSize:14,fontWeight:500,cursor:"pointer",fontFamily:"var(--font-body)",transition:"border-color 0.2s"}}>
                   Login
                 </button>
               )}
@@ -128,8 +129,8 @@ export default function Navbar({ page, setPage, user, role, profile, onLogout })
 
       {/* Progress bar */}
       {page==="landing" && (
-        <div style={{height:2,background:"var(--border)"}}>
-          <div style={{height:"100%",background:"var(--grad)",width:`${scrollPct}%`,transition:"width 0.1s"}}/>
+        <div style={{height:1,background:"transparent"}}>
+          <div style={{height:"100%",background:"var(--a900)",width:`${scrollPct}%`,transition:"width 0.1s linear"}}/>
         </div>
       )}
     </nav>

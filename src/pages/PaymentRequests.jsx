@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
 import { db } from "../firebase";
-import {
-  collection,
-  onSnapshot,
-  updateDoc,
-  doc,
-  getDoc,
-} from "firebase/firestore";
+import { collection, onSnapshot } from "firebase/firestore";
+import { apiPost } from "../api";
 
 export default function PaymentRequests() {
   const [rows, setRows] = useState([]);
   const [busyId, setBusyId] = useState(null);
+  const [err, setErr] = useState("");
 
   useEffect(() => {
     const unsub = onSnapshot(collection(db, "paymentRequests"), (snap) => {
@@ -25,19 +21,15 @@ export default function PaymentRequests() {
     return () => unsub();
   }, []);
 
+  // The server is the only thing that may move a plan, so the decision
+  // goes there and the list updates from the snapshot listener.
   const setStatus = async (id, status) => {
     setBusyId(id);
+    setErr("");
     try {
-      const ref = doc(db, "paymentRequests", id);
-      const snap = await getDoc(ref);
-      const data = snap.data() || {};
-      await updateDoc(ref, { status, updatedAt: new Date().toISOString() });
-      if (status === "approved") {
-        const targetId = data.uid || data.studentId;
-        if (targetId) {
-          await updateDoc(doc(db, "users", targetId), { plan: "paid" });
-        }
-      }
+      await apiPost("/api/payment-decision", { requestId: id, decision: status });
+    } catch (e) {
+      setErr(e.message || "Could not update that request.");
     } finally {
       setBusyId(null);
     }

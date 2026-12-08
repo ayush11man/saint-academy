@@ -72,7 +72,7 @@ export default function App() {
 function Loader() {
   return (
     <div style={{ minHeight:"100vh", background:"var(--bg)", display:"flex", alignItems:"center", justifyContent:"center" }}>
-      <div style={{ width:36, height:36, border:"3px solid rgba(124,58,237,0.2)", borderTop:"3px solid #7c3aed", borderRadius:"50%", animation:"spin 0.8s linear infinite" }} />
+      <div style={{ width:36, height:36, border:"3px solid rgba(224,122,63,0.2)", borderTop:"3px solid #E07A3F", borderRadius:"50%", animation:"spin 0.8s linear infinite" }} />
     </div>
   );
 }

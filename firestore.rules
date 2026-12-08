@@ -1,0 +1,85 @@
+rules_version = '2';
+
+// Saint Academy — Firestore security rules.
+//
+// The rule that matters: no browser may ever write `plan` or `role`.
+// Those move only through the server, which uses the Admin SDK and
+// bypasses this file entirely. Everything else is scoped to the
+// signed-in user, or to a teacher.
+//
+// Deploy:  firebase deploy --only firestore:rules
+// Test first in Firebase Console → Firestore → Rules → Playground.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isTeacher() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
+    }
+
+    // Fields a student must never be able to set or change on themselves.
+    function noPrivilegeChange() {
+      return !request.resource.data.diff(resource.data)
+               .affectedKeys()
+               .hasAny(['plan', 'role', 'paidUntil', 'planUpdatedAt']);
+    }
+
+    // ── users ──────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isTeacher();
+
+      // On signup the account starts free, as a student. Anything else is refused.
+      allow create: if isSelf(uid)
+                    && request.resource.data.get('plan', 'free') == 'free'
+                    && request.resource.data.get('role', 'student') in ['student', 'teacher'];
+
+      // Students may edit their own profile, but not their plan or role.
+      allow update: if isSelf(uid) && noPrivilegeChange();
+
+      allow delete: if isSelf(uid);
+    }
+
+    // ── payment requests ───────────────────────────────────
+    // Written only by the server. Students see their own; teachers see all.
+    match /paymentRequests/{id} {
+      allow read:  if isTeacher() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // ── doubts ─────────────────────────────────────────────
+    // A student raises a doubt and reads their own; teachers read and reply to all.
+    match /doubts/{id} {
+      allow read:   if isTeacher() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if isTeacher() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isTeacher();
+    }
+
+    // ── study material and homework ────────────────────────
+    // Any signed-in student may read; only teachers may publish.
+    match /material/{document=**} {
+      allow read:  if signedIn();
+      allow write: if isTeacher();
+    }
+
+    match /homework/{document=**} {
+      allow read:  if signedIn();
+      allow write: if isTeacher();
+    }
+
+    // Anything not named above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

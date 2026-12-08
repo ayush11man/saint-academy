@@ -7,7 +7,8 @@
     "dev": "concurrently \"node server.js\" \"vite\"",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ai:models": "node scripts/list-gemini-models.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.4",
@@ -16,6 +17,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "firebase": "^12.13.0",
+    "firebase-admin": "^13.6.0",
     "lucide-react": "^1.11.0",
     "razorpay": "^2.9.6",
     "react": "^19.2.5",

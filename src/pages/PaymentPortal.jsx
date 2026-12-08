@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { db, auth } from "../firebase";
-import { collection, addDoc, serverTimestamp, updateDoc, doc } from "firebase/firestore";
+import { auth } from "../firebase";
+import { apiPost } from "../api";
 
 export default function PaymentPortal({ profile, onClose, onSuccess }) {
   const [loading, setLoading] = useState(false);
@@ -31,14 +31,8 @@ export default function PaymentPortal({ profile, onClose, onSuccess }) {
     }
 
     try {
-      const orderResponse = await fetch("/api/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: 19900, currency: "INR" }) // ₹199
-      });
-      const orderData = await orderResponse.json();
-
-      if (orderData.error) throw new Error(orderData.error);
+      // The amount is set by the server, not sent from here.
+      const orderData = await apiPost("/api/create-order");
 
       // Detect Sandbox/Mock order mode
       if (orderData.isMock) {
@@ -57,43 +51,16 @@ export default function PaymentPortal({ profile, onClose, onSuccess }) {
         handler: async function (response) {
           try {
             setLoading(true);
-            const verifyResponse = await fetch("/api/verify-payment", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(response)
-            });
-            const verifyData = await verifyResponse.json();
-
-            if (verifyData.success) {
-              const userId = auth.currentUser?.uid;
-              if (userId) {
-                // Automatically upgrade the user plan
-                await updateDoc(doc(db, "users", userId), {
-                  plan: "paid"
-                });
-                
-                // Add an approved payment record
-                await addDoc(collection(db, "paymentRequests"), {
-                  uid: userId,
-                  studentName: profile?.name || auth.currentUser?.displayName || "Student",
-                  amount: 199,
-                  status: "approved",
-                  txnId: response.razorpay_payment_id,
-                  createdAt: serverTimestamp(),
-                });
-              }
-
-              setSuccessMode(true);
-              setTimeout(() => {
-                if (onSuccess) onSuccess();
-                onClose();
-              }, 2000);
-            } else {
-              setError("Payment verification failed.");
-            }
+            // The server checks the signature and is the only thing that
+            // upgrades the plan. If this throws, nothing was granted.
+            await apiPost("/api/verify-payment", response);
+            setSuccessMode(true);
+            setTimeout(() => {
+              if (onSuccess) onSuccess();
+              onClose();
+            }, 2000);
           } catch (err) {
-            console.error(err);
-            setError("Error verifying payment.");
+            setError(err.message || "Payment could not be verified.");
           } finally {
             setLoading(false);
           }
@@ -104,7 +71,7 @@ export default function PaymentPortal({ profile, onClose, onSuccess }) {
           contact: profile?.phone || ""
         },
         theme: {
-          color: "#7c3aed"
+          color: "#E07A3F"
         },
         modal: {
           ondismiss: function() {
@@ -138,46 +105,17 @@ export default function PaymentPortal({ profile, onClose, onSuccess }) {
     }
 
     try {
-      const verifyResponse = await fetch("/api/verify-payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          razorpay_order_id: mockOrder.id,
-          razorpay_payment_id: `pay_mock_${Math.random().toString(36).slice(2, 10)}`
-        })
+      await apiPost("/api/verify-payment", {
+        razorpay_order_id: mockOrder.id,
+        razorpay_payment_id: `pay_mock_${Math.random().toString(36).slice(2, 10)}`,
       });
-      const verifyData = await verifyResponse.json();
-
-      if (verifyData.success) {
-        const userId = auth.currentUser?.uid;
-        if (userId) {
-          // Automatically upgrade the user plan
-          await updateDoc(doc(db, "users", userId), {
-            plan: "paid"
-          });
-          
-          // Add an approved payment record
-          await addDoc(collection(db, "paymentRequests"), {
-            uid: userId,
-            studentName: profile?.name || auth.currentUser?.displayName || "Student",
-            amount: 199,
-            status: "approved",
-            txnId: `pay_mock_${Math.random().toString(36).slice(2, 10)}`,
-            createdAt: serverTimestamp(),
-          });
-        }
-
-        setSuccessMode(true);
-        setTimeout(() => {
-          if (onSuccess) onSuccess();
-          onClose();
-        }, 2000);
-      } else {
-        setError("Payment verification failed.");
-      }
+      setSuccessMode(true);
+      setTimeout(() => {
+        if (onSuccess) onSuccess();
+        onClose();
+      }, 2000);
     } catch (err) {
-      console.error(err);
-      setError("Error verifying simulated payment.");
+      setError(err.message || "Could not verify the sandbox payment.");
     } finally {
       setLoading(false);
     }
@@ -192,12 +130,12 @@ export default function PaymentPortal({ profile, onClose, onSuccess }) {
       <style>{`
         .pp-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;animation:ppIn 0.2s ease;}
         @keyframes ppIn{from{opacity:0}to{opacity:1}}
-        .pp-modal{background:#0a0d1a;border:1px solid rgba(124,58,237,0.25);border-radius:28px;width:100%;max-width:420px;padding:32px 24px;text-align:center;box-shadow:0 40px 120px rgba(0,0,0,0.7),0 0 0 1px rgba(124,58,237,0.08);animation:ppUp 0.3s ease;}
+        .pp-modal{background:#0a0d1a;border:1px solid rgba(224,122,63,0.25);border-radius:28px;width:100%;max-width:420px;padding:32px 24px;text-align:center;box-shadow:0 40px 120px rgba(0,0,0,0.7),0 0 0 1px rgba(224,122,63,0.08);animation:ppUp 0.3s ease;}
         @keyframes ppUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-        .pp-btn{width:100%;padding:14px;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none;border-radius:14px;color:#fff;font-weight:700;font-size:15px;cursor:pointer;transition:all 0.25s ease;font-family:inherit;margin-top:20px;box-shadow: 0 4px 15px rgba(124,58,237,0.3);}
-        .pp-btn:hover:not(:disabled){opacity:0.95;transform:translateY(-1px);box-shadow: 0 6px 20px rgba(124,58,237,0.4);}
+        .pp-btn{width:100%;padding:14px;background:linear-gradient(135deg,#E07A3F,#4f46e5);border:none;border-radius:14px;color:#fff;font-weight:700;font-size:15px;cursor:pointer;transition:all 0.25s ease;font-family:inherit;margin-top:20px;box-shadow: 0 4px 15px rgba(224,122,63,0.3);}
+        .pp-btn:hover:not(:disabled){opacity:0.95;transform:translateY(-1px);box-shadow: 0 6px 20px rgba(224,122,63,0.4);}
         .pp-btn:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none;}
-        .pp-spinner{width:44px;height:44px;border:3px solid rgba(124,58,237,0.15);border-top-color:#7c3aed;border-radius:50%;animation:ppSpin 0.8s linear infinite;}
+        .pp-spinner{width:44px;height:44px;border:3px solid rgba(224,122,63,0.15);border-top-color:#E07A3F;border-radius:50%;animation:ppSpin 0.8s linear infinite;}
         @keyframes ppSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
       `}</style>
 
@@ -219,7 +157,7 @@ export default function PaymentPortal({ profile, onClose, onSuccess }) {
                 Your Razorpay keys are in **Sandbox Mode**. You can simulate a successful or failed payment below.
               </p>
 
-              <div style={{ background: "rgba(0,229,255,0.03)", border: "1px solid rgba(0,229,255,0.15)", padding: "14px 16px", borderRadius: 16, marginBottom: 20, textAlign: "left" }}>
+              <div style={{ background: "rgba(224,122,63,0.03)", border: "1px solid rgba(224,122,63,0.15)", padding: "14px 16px", borderRadius: 16, marginBottom: 20, textAlign: "left" }}>
                 <div style={{ fontSize: 11, color: "var(--text3)", fontFamily: "var(--font-mono)", textTransform: "uppercase" }}>Order ID</div>
                 <div style={{ fontSize: 13, color: "var(--text)", fontFamily: "var(--font-mono)", wordBreak: "break-all", marginTop: 2 }}>{mockOrder.id}</div>
                 

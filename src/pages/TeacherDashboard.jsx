@@ -6,6 +6,7 @@ import {
 } from "firebase/firestore";
 import { getTeacherLiveSession, SUBJECT_META, TEACHER_SUBJECTS, MEET_LINKS } from "../schedule";
 import { uploadFile } from "../supabase";
+import PaymentRequests from "./PaymentRequests";
 
 const CLASSES = ["6", "7", "8", "9", "10"];
 const HW_CATS = ["chapter", "special", "integrated"];
@@ -231,16 +232,16 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
         .chat-bubble-s{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:13px;max-width:80%;line-height:1.5;}
         .cat-pill{padding:5px 12px;border-radius:20px;border:none;cursor:pointer;font-family:var(--font-mono);font-size:11px;font-weight:700;transition:all 0.2s;}
         .upload-area{border:1.5px dashed var(--border2);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:border-color 0.2s;}
-        .upload-area:hover{border-color:var(--purple3);}
+        .upload-area:hover{border-color:var(--a900);}
         .chapter-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:10px;font-weight:700;font-family:var(--font-mono);}
       `}</style>
 
       <div style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--text)", fontFamily: "var(--font-body)", display: "flex" }}>
 
         {/* LEFT SIDEBAR */}
-        <div style={{ width: 220, background: "var(--bg2)", borderRight: "1px solid var(--border)", padding: "24px 16px", display: "flex", flexDirection: "column", position: "fixed", top: 72, bottom: 0, overflowY: "auto" }}>
+        <div className="td-sidebar" style={{ width: 220, background: "var(--bg2)", borderRight: "1px solid var(--border)", padding: "24px 16px", display: "flex", flexDirection: "column", position: "fixed", top: 72, bottom: 0, overflowY: "auto" }}>
           <div style={{ marginBottom: 24 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 12, background: "var(--grad)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: "#fff", fontFamily: "var(--font-mono)", marginBottom: 10 }}>{initials}</div>
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: "var(--a900)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: "#160F08", fontFamily: "var(--font-mono)", marginBottom: 10 }}>{initials}</div>
             <p style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", margin: "0 0 2px", fontFamily: "var(--font-head)" }}>{profile?.name || "Teacher"}</p>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: subjectMeta?.color }} />
@@ -249,10 +250,10 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
           </div>
 
           <p style={{ fontSize: 10, fontWeight: 700, color: "var(--text3)", textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 8px", fontFamily: "var(--font-mono)" }}>Navigate</p>
-          {["students", "material", "homework"].map(t => (
+          {["students", "material", "homework", "payments"].map(t => (
             <button key={t} className="nav-item" onClick={() => { setTab(t); setSelectedStu(null); }}
-              style={{ background: tab === t ? "rgba(124,58,237,0.15)" : "transparent", color: tab === t ? "var(--purple3)" : "var(--text2)", borderLeft: tab === t ? "2px solid var(--purple2)" : "2px solid transparent" }}>
-              {t === "students" ? "Students" : t === "material" ? "Study Material" : "Homework"}
+              style={{ background: tab === t ? "rgba(224,122,63,0.12)" : "transparent", color: tab === t ? "var(--a900)" : "var(--text2)", borderLeft: tab === t ? "2px solid var(--a900)" : "2px solid transparent" }}>
+              {t === "students" ? "Students" : t === "material" ? "Study Material" : t === "homework" ? "Homework" : "Payments"}
             </button>
           ))}
 
@@ -301,7 +302,7 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
         </div>
 
         {/* MAIN CONTENT */}
-        <div style={{ marginLeft: 220, flex: 1, padding: "28px 28px 60px", maxWidth: "calc(100% - 220px)" }}>
+        <div className="td-main" style={{ marginLeft: 220, flex: 1, padding: "28px 28px 60px", maxWidth: "calc(100% - 220px)" }}>
 
           {/* Header + class selector */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
@@ -337,21 +338,21 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
 
           {/* ── STUDENT DETAIL PANEL ── */}
           {selectedStu && (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+            <div className="td-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
 
               {/* Left — info + remarks */}
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 {/* Profile card */}
                 <div className="td-card">
                   <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
-                    <div style={{ width: 52, height: 52, borderRadius: "50%", background: "var(--grad)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700, color: "#fff", fontFamily: "var(--font-mono)", flexShrink: 0 }}>
+                    <div style={{ width: 52, height: 52, borderRadius: "50%", background: "var(--a900)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700, color: "#fff", fontFamily: "var(--font-mono)", flexShrink: 0 }}>
                       {selectedStu.name?.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2)}
                     </div>
                     <div>
                       <p style={{ margin: 0, fontWeight: 700, fontSize: 17, color: "var(--text)", fontFamily: "var(--font-head)" }}>{selectedStu.name}</p>
                       <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--text3)", fontFamily: "var(--font-mono)" }}>@{selectedStu.username} · Class {selectedStu.cls}</p>
                     </div>
-                    <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, padding: "4px 12px", borderRadius: 20, background: selectedStu.plan === "paid" ? "rgba(124,58,237,0.15)" : "rgba(255,255,255,0.05)", color: selectedStu.plan === "paid" ? "var(--purple3)" : "var(--text3)", fontFamily: "var(--font-mono)" }}>
+                    <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, padding: "4px 12px", borderRadius: 20, background: selectedStu.plan === "paid" ? "rgba(224,122,63,0.15)" : "rgba(255,255,255,0.05)", color: selectedStu.plan === "paid" ? "var(--a900)" : "var(--text3)", fontFamily: "var(--font-mono)" }}>
                       {selectedStu.plan === "paid" ? "PREMIUM" : "FREE"}
                     </span>
                   </div>
@@ -373,7 +374,7 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
                   {(selectedStu.remarks || []).filter(r => r.subject === mySubject).length > 0 ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
                       {(selectedStu.remarks || []).filter(r => r.subject === mySubject).map((r, i) => (
-                        <div key={i} style={{ padding: "10px 14px", background: "rgba(124,58,237,0.08)", border: "1px solid rgba(124,58,237,0.15)", borderRadius: 10 }}>
+                        <div key={i} style={{ padding: "10px 14px", background: "rgba(224,122,63,0.08)", border: "1px solid rgba(224,122,63,0.15)", borderRadius: 10 }}>
                           <p style={{ margin: 0, fontSize: 13, color: "var(--text)", lineHeight: 1.6 }}>{r.text}</p>
                           <p style={{ margin: "4px 0 0", fontSize: 10, color: "var(--text3)", fontFamily: "var(--font-mono)" }}>{new Date(r.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
                         </div>
@@ -385,7 +386,7 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
                   <div style={{ display: "flex", gap: 8 }}>
                     <input value={remarkText} onChange={e => setRemarkText(e.target.value)} placeholder="Add a remark..." onKeyDown={e => e.key === "Enter" && addRemark()}
                       style={{ flex: 1, padding: "10px 14px", background: "rgba(255,255,255,0.05)", border: "1px solid var(--border)", borderRadius: 10, color: "var(--text)", fontFamily: "var(--font-body)", fontSize: 13, outline: "none" }} />
-                    <button onClick={addRemark} style={{ padding: "10px 16px", borderRadius: 10, background: "var(--grad)", border: "none", color: "#fff", fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 13 }}>Add</button>
+                    <button onClick={addRemark} style={{ padding: "10px 16px", borderRadius: 10, background: "var(--a900)", border: "none", color: "#fff", fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 13 }}>Add</button>
                   </div>
                 </div>
               </div>
@@ -416,13 +417,15 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
                 <div style={{ display: "flex", gap: 8, paddingTop: 12, borderTop: "1px solid var(--border)", flexShrink: 0 }}>
                   <input value={stuInput} onChange={e => setStuInput(e.target.value)} onKeyDown={e => e.key === "Enter" && sendTeacherMessage()}
                     placeholder="Reply to doubt..." style={{ flex: 1, padding: "10px 14px", background: "rgba(255,255,255,0.05)", border: "1px solid var(--border)", borderRadius: 10, color: "var(--text)", fontFamily: "var(--font-body)", fontSize: 13, outline: "none" }} />
-                  <button onClick={sendTeacherMessage} style={{ padding: "10px 16px", borderRadius: 10, background: "var(--grad)", border: "none", color: "#fff", fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16 }}>→</button>
+                  <button onClick={sendTeacherMessage} style={{ padding: "10px 16px", borderRadius: 10, background: "var(--a900)", border: "none", color: "#fff", fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16 }}>→</button>
                 </div>
               </div>
             </div>
           )}
 
           {/* ── STUDENTS LIST ── */}
+          {tab === "payments" && !selectedStu && <PaymentRequests />}
+
           {tab === "students" && !loading && !selectedStu && (
             <div>
               <p style={{ fontSize: 13, color: "var(--text3)", marginBottom: 14, fontFamily: "var(--font-mono)" }}>
@@ -434,7 +437,7 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
                     <div key={s.id} className="stu-row" onClick={() => openStudent(s)}>
                       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                         <div style={{ position: "relative" }}>
-                          <div style={{ width: 42, height: 42, borderRadius: "50%", background: "var(--grad)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: "#fff", flexShrink: 0, fontFamily: "var(--font-mono)" }}>
+                          <div style={{ width: 42, height: 42, borderRadius: "50%", background: "var(--a900)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: "#fff", flexShrink: 0, fontFamily: "var(--font-mono)" }}>
                             {s.name?.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2)}
                           </div>
                           {stuDoubts[s.id] && (
@@ -450,7 +453,7 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
                         </div>
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 12px", borderRadius: 20, background: s.plan === "paid" ? "rgba(124,58,237,0.15)" : "rgba(255,255,255,0.05)", color: s.plan === "paid" ? "var(--purple3)" : "var(--text3)", fontFamily: "var(--font-mono)" }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 12px", borderRadius: 20, background: s.plan === "paid" ? "rgba(224,122,63,0.15)" : "rgba(255,255,255,0.05)", color: s.plan === "paid" ? "var(--a900)" : "var(--text3)", fontFamily: "var(--font-mono)" }}>
                           {s.plan === "paid" ? "PREMIUM" : "FREE"}
                         </span>
                         <span style={{ color: "var(--text3)", fontSize: 18 }}>›</span>
@@ -464,7 +467,7 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
 
           {/* ── MATERIAL ── */}
           {tab === "material" && !loading && !selectedStu && (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+            <div className="td-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
               <div>
                 <p style={{ fontSize: 13, fontWeight: 700, color: "var(--text)", margin: "0 0 14px", fontFamily: "var(--font-head)" }}>Upload for Class {cls} — {subjectMeta?.label}</p>
                 <div className="td-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -508,8 +511,8 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
                         <div style={{ flex: 1 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
                             <p style={{ margin: 0, fontWeight: 600, fontSize: 15, color: "var(--text)", fontFamily: "var(--font-head)" }}>{m.title}</p>
-                            {m.chapter && <span className="chapter-tag" style={{ background: "rgba(124,58,237,0.1)", color: "var(--purple3)" }}>{m.chapter}</span>}
-                            <span className="chapter-tag" style={{ background: m.tier === "paid" ? "rgba(124,58,237,0.15)" : "rgba(52,211,153,0.1)", color: m.tier === "paid" ? "var(--purple3)" : "#34d399" }}>
+                            {m.chapter && <span className="chapter-tag" style={{ background: "rgba(224,122,63,0.1)", color: "var(--a900)" }}>{m.chapter}</span>}
+                            <span className="chapter-tag" style={{ background: m.tier === "paid" ? "rgba(224,122,63,0.15)" : "rgba(52,211,153,0.1)", color: m.tier === "paid" ? "var(--a900)" : "#34d399" }}>
                               {m.tier === "paid" ? "PREMIUM" : "FREE"}
                             </span>
                           </div>
@@ -526,7 +529,7 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
 
           {/* ── HOMEWORK ── */}
           {tab === "homework" && !loading && !selectedStu && (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+            <div className="td-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
               <div>
                 <p style={{ fontSize: 13, fontWeight: 700, color: "var(--text)", margin: "0 0 14px", fontFamily: "var(--font-head)" }}>Assign to Class {cls} — {subjectMeta?.label}</p>
                 <div className="td-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -577,8 +580,8 @@ export default function TeacherDashboard({ user, profile, onLogout }) {
                         <div style={{ flex: 1 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
                             <p style={{ margin: 0, fontWeight: 600, fontSize: 15, color: "var(--text)", fontFamily: "var(--font-head)" }}>{h.title}</p>
-                            {h.chapter && <span className="chapter-tag" style={{ background: "rgba(124,58,237,0.1)", color: "var(--purple3)" }}>{h.chapter}</span>}
-                            <span className="chapter-tag" style={{ background: h.category === "integrated" ? "rgba(0,229,255,0.1)" : h.category === "special" ? "rgba(251,191,36,0.1)" : "rgba(124,58,237,0.1)", color: h.category === "integrated" ? "var(--cyan)" : h.category === "special" ? "#fbbf24" : "var(--purple3)", textTransform: "capitalize" }}>
+                            {h.chapter && <span className="chapter-tag" style={{ background: "rgba(224,122,63,0.1)", color: "var(--a900)" }}>{h.chapter}</span>}
+                            <span className="chapter-tag" style={{ background: h.category === "integrated" ? "rgba(224,122,63,0.1)" : h.category === "special" ? "rgba(251,191,36,0.1)" : "rgba(224,122,63,0.1)", color: h.category === "integrated" ? "var(--cyan)" : h.category === "special" ? "#fbbf24" : "var(--a900)", textTransform: "capitalize" }}>
                               {h.category || "chapter"}
                             </span>
                           </div>
